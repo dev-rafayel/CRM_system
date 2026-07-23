@@ -1,14 +1,16 @@
 import { env } from './config/env.js';
-import { connectDatabase, disconnectDatabase } from './config/database.js';
+import {
+  connectWithRetry,
+  disconnectFromDatabase,
+} from './database/connections.js';
 import { createApp } from './app.js';
 
-async function bootstrap() {
-  await connectDatabase();
+async function createServer() {
+  await connectWithRetry();
 
   const app = createApp();
-  const server = app.listen(env.PORT, () => {
-    console.log(`Server running on http://localhost:${env.PORT}`);
-    console.log(`Environment: ${env.NODE_ENV}`);
+  app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`Server is running at http://localhost:${env.PORT}`);
     const smtpOk = env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS;
     if (!smtpOk) {
       console.warn(
@@ -22,21 +24,24 @@ async function bootstrap() {
         `[startup] SMTP_PASS length is ${env.SMTP_PASS.length} — Google App Passwords are exactly 16 characters. Update server/.env and restart.`,
       );
     }
+
+    const shutdown = async (signal) => {
+      try {
+        console.log(`\n${signal} recieved. Shutting down...`);
+        await disconnectFromDatabase();
+        process.exit(0);
+      } catch (error) {
+        console.error('Failed to disconnect from server', error);
+        throw error;
+      }
+    };
+
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
   });
-
-  const shutdown = async (signal) => {
-    console.log(`\n${signal} received. Shutting down...`);
-    server.close(async () => {
-      await disconnectDatabase();
-      process.exit(0);
-    });
-  };
-
-  process.on('SIGINT', () => shutdown('SIGINT'));
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-bootstrap().catch((err) => {
-  console.error('Failed to start server:', err);
+createServer().catch((err) => {
+  console.error(err);
   process.exit(1);
 });

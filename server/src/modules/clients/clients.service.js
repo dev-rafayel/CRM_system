@@ -66,7 +66,12 @@ function clientsListPipeline(matchStage) {
   ];
 }
 
-export async function getClients({ filter, search, page = 1, limit = 20 } = {}) {
+export async function getClients({
+  filter,
+  search,
+  page = 1,
+  limit = 20,
+} = {}) {
   const matchStage = buildClientsMatchStage({ filter, search });
   const skip = (page - 1) * limit;
 
@@ -101,11 +106,19 @@ export async function getClientById(id, { userId, role } = {}) {
     ...client.toObject(),
     id: client._id.toString(),
     dealsHistory: deals,
+    activities: client.activities || [],
   };
 }
 
 export async function createClient(data) {
-  const client = await Client.create(data);
+  // Compose full name for activity
+  const fullName = [data.name, data.lastName].filter(Boolean).join(' ');
+  const activity = {
+    type: 'joined',
+    text: `New client (${fullName}) joined us.`,
+    date: new Date(),
+  };
+  const client = await Client.create({ ...data, activities: [activity] });
   return {
     ...client.toObject(),
     id: client._id.toString(),

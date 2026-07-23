@@ -1,13 +1,13 @@
-import { connectDatabase, disconnectDatabase } from '../config/database.js';
+import { connectWithRetry, disconnectFromDatabase } from '../database/connections.js';
 import Client from '../modules/clients/clients.model.js';
 import Deal from '../modules/deals/deals.model.js';
 
 const clients = [
   {
-    name: 'Наринэ Саргсян',
+    name: 'Narine Sargsyan',
     company: 'Alfa Group',
     email: 'n.sargsyan@alfa.am',
-    phone: '+374 91 000 111',
+    phone: '+374 91000111',
     status: 'hot',
     position: 'CEO',
     source: 'Referral',
@@ -18,7 +18,7 @@ const clients = [
     name: 'Tigran Petrosyan',
     company: 'Beta Systems',
     email: 't.pet@beta.am',
-    phone: '+374 77 222 333',
+    phone: '+374 77222333',
     status: 'warm',
     position: 'Sales Lead',
     source: 'Advertisement',
@@ -26,10 +26,10 @@ const clients = [
     tags: ['Warm'],
   },
   {
-    name: 'Анна Ковалёва',
+    name: 'Anna Somethingyan',
     company: 'DataCore LLC',
     email: 'a.k@datacore.ru',
-    phone: '+7 495 000 00 00',
+    phone: '+374 93422194',
     status: 'warm',
     position: 'CTO',
     source: 'Conference',
@@ -40,7 +40,7 @@ const clients = [
     name: 'Armen Grigoryan',
     company: 'Yerevan Tech',
     email: 'armen@yt.am',
-    phone: '+374 93 444 555',
+    phone: '+374 93444555',
     status: 'cold',
     position: 'Product Manager',
     source: 'Lead list',
@@ -48,10 +48,10 @@ const clients = [
     tags: ['Cold'],
   },
   {
-    name: 'Сергей Мартынов',
+    name: 'Chlp Chlpyan',
     company: 'NovaSoft',
     email: 's.mart@nova.ru',
-    phone: '+7 812 111 22 33',
+    phone: '+374 91493023',
     status: 'hot',
     position: 'Head of Sales',
     source: 'Referral',
@@ -62,7 +62,7 @@ const clients = [
     name: 'Lilit Avetisyan',
     company: 'ArmBusiness',
     email: 'lilit@ab.am',
-    phone: '+374 91 666 777',
+    phone: '+374 91666777',
     status: 'cold',
     position: 'Operations Lead',
     source: 'Inbound',
@@ -70,7 +70,7 @@ const clients = [
     tags: ['Cold'],
   },
   {
-    name: 'Дмитрий Орлов',
+    name: 'Lorem ipsum',
     company: 'CloudBase',
     email: 'd.orlov@cloudbase.io',
     phone: '+7 916 333 44 55',
@@ -167,7 +167,7 @@ const deals = [
 ];
 
 async function seed() {
-  await connectDatabase();
+  await connectWithRetry();
 
   await Deal.deleteMany();
   await Client.deleteMany();
@@ -197,11 +197,11 @@ async function seed() {
 
 seed()
   .then(async () => {
-    await disconnectDatabase();
+    await disconnectFromDatabase();
     process.exit(0);
   })
   .catch(async (error) => {
     console.error('Seed failed:', error);
-    await disconnectDatabase();
+    await disconnectFromDatabase();
     process.exit(1);
   });

@@ -1,11 +1,11 @@
 import crypto from 'crypto';
 import PasswordReset, { MAX_ATTEMPTS } from './password-reset.model.js';
-import RefreshToken from './auth.model.js';
-import { findUserByEmail } from '../users/users.service.js';
-import { hashPassword } from '../users/users.utils.js';
-import { UserStatuses } from '../../constants.js';
-import { AppError } from '../../utils/AppError.js';
-import { sendPasswordResetEmail } from '../email/email.service.js';
+import RefreshToken from '../auth.model.js';
+import { findUserByEmail } from '../../users/users.service.js';
+import { hashPassword } from '../../users/users.utils.js';
+import { UserStatuses } from '../../../constants.js';
+import { AppError } from '../../../utils/AppError.js';
+import { sendPasswordResetEmail } from '../../email/email.service.js';
 
 function normalizeEmail(email) {
   return email.toLowerCase().trim();
@@ -37,6 +37,7 @@ export async function requestPasswordResetCode(email) {
     try {
       await sendPasswordResetEmail({ to: normalizedEmail, code });
     } catch (err) {
+      console.error(err.message);
       await PasswordReset.deleteMany({ email: normalizedEmail });
       const isAuthError = err.code === 'EAUTH';
       throw new AppError(
@@ -44,7 +45,6 @@ export async function requestPasswordResetCode(email) {
           ? 'Gmail rejected SMTP login. Use a Google App Password in SMTP_PASS.'
           : 'Failed to send verification email. Check mail settings and try again.',
         502,
-        { cause: err.message },
       );
     }
   }

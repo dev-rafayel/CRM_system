@@ -1,4 +1,4 @@
-import { connectDatabase, disconnectDatabase } from '../config/database.js';
+import { connectWithRetry, disconnectFromDatabase } from '../database/connections.js';
 import User from '../modules/users/users.model.js';
 import { hashPassword } from '../modules/users/users.utils.js';
 import { RoleNames, UserStatuses } from '../constants.js';
@@ -9,7 +9,7 @@ const firstName = process.env.ADMIN_FIRST_NAME || 'Admin';
 const lastName = process.env.ADMIN_LAST_NAME || 'User';
 
 async function seedAdmin() {
-  await connectDatabase();
+  await connectWithRetry();
 
   const existing = await User.findOne({ email });
   if (existing) {
@@ -36,16 +36,16 @@ async function seedAdmin() {
   console.log('Admin created successfully.');
   console.log(`  Email:    ${email}`);
   console.log(`  Password: ${process.env.ADMIN_PASSWORD ? '(from ADMIN_PASSWORD)' : password}`);
-  console.log('Sign in at /login, then change the password in Profile if needed.');
+  console.log('Sign in at /api/auth/login, then change the password in Profile if needed.');
 }
 
 seedAdmin()
   .then(async () => {
-    await disconnectDatabase();
+    await disconnectFromDatabase();
     process.exit(0);
   })
   .catch(async (error) => {
     console.error('seed-admin failed:', error.message);
-    await disconnectDatabase();
+    await disconnectFromDatabase();
     process.exit(1);
   });

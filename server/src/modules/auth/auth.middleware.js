@@ -1,11 +1,12 @@
 import { AppError } from '../../utils/AppError.js';
 import { verifyAccessToken } from './auth.utils.js';
+import { TOKEN_ERRORS } from '../../constants.js';
 
 export function authenticate(req, _res, next) {
   const header = req.headers.authorization;
 
   if (!header?.startsWith('Bearer ')) {
-    return next(new AppError('Access token required', 401));
+    return next(new AppError(TOKEN_ERRORS.access.REQUIRED, 401));
   }
 
   const token = header.slice(7);
@@ -18,11 +19,11 @@ export function authenticate(req, _res, next) {
       email: payload.email,
     };
     next();
-  } catch (err) {
-    if (err.name === 'TokenExpiredError') {
-      return next(new AppError('Access token expired', 401));
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return next(new AppError(TOKEN_ERRORS.access.EXPIRED, 401));
     }
-    return next(new AppError('Invalid access token', 401));
+    return next(new AppError(TOKEN_ERRORS.access.INVALID, 401));
   }
 }
 

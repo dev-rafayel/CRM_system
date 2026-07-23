@@ -1,3 +1,19 @@
+export const TOKEN_ERRORS = {
+  access: {
+    EXPIRED: 'Access token is expired',
+    INVALID: 'Invalid access token',
+    REQUIRED: 'Access token is required',
+    MISSING: 'No token provided',
+    MALFORMED: 'Access token is malformed',
+  },
+  refresh: {
+    INV_OR_EXP: 'Invalid or expired refresh',
+    INVALID: 'Invalid refresh token',
+    EXPIRED: 'Refresh token is expired',
+    NOT_FOUND: 'Refresh token revoked or not found',
+  },
+};
+
 export const RoleNames = {
   ADMIN: 'admin',
   STAFF: 'staff',
@@ -15,6 +31,30 @@ export const UserStatuses = {
 
 export const UserStatusesArray = Object.values(UserStatuses);
 
-export const DefaultValues = {
-  USER_PROFILE_IMAGE: null,
+export const Default_Errors = {
+  WRONG_CREDENTIALS: 'Check the information you have provided for accuracy',
 };
+
+export const PASSWORD_ERRORS = {
+  INVALID: 'Check the information you have provided for accuracy',
+  MISSING_FROM_INVITE: 'Password not set. Complete your invite first',
+};
+
+export const USER_ERRORS = {
+  NOT_FOUND: 'User not found',
+  INACTIVE: 'User is not active',
+};
+
+export const DB_ERRORS = {
+  ECONNREFUSED: {
+    status: 503,
+    message:
+      "We're having trouble connecting to our database right now. Please try again in a few moments.",
+  },
+  ETIMEDOUT: {
+    status: 504,
+    message: 'Your request took too long to process. Please try again.',
+  },
+};
+
+export const USER_PROFILE_IMAGE = null;

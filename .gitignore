@@ -6,3 +6,4 @@ crm/.env
 server/.env
 *.log
 .DS_Store
+notes

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { validate } from '../../middleware/validate.middleware.js';
+import { validate } from '../../middleware/middleware.js';
 import { authenticate, authorize } from '../auth/auth.middleware.js';
 import { createClientSchema, updateClientSchema } from './clients.validator.js';
 import { getClients, getClientById, createClient, updateClient, deleteClient } from './clients.service.js';

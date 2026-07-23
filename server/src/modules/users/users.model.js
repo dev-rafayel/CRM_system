@@ -4,7 +4,7 @@ import {
   RoleNamesArray,
   UserStatuses,
   UserStatusesArray,
-  DefaultValues,
+  USER_PROFILE_IMAGE,
 } from '../../constants.js';
 
 const { Schema } = mongoose;
@@ -36,11 +36,12 @@ const userSchema = new Schema(
     },
     password: {
       type: String,
-      select: false,
+      required: true,
+      minlength: 8,
     },
     profile_image: {
       type: String,
-      default: DefaultValues.USER_PROFILE_IMAGE,
+      default: USER_PROFILE_IMAGE,
     },
     phone: {
       type: String,

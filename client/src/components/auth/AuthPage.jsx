@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { Eye, EyeOff } from 'lucide-react';
 import authStyles from './authStyles.js';
 import './AuthPage.css';
 
@@ -18,6 +19,7 @@ function LoginForm({ registered, initialEmail = '' }) {
   const { login } = useAuth();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,17 +74,41 @@ function LoginForm({ registered, initialEmail = '' }) {
       </div>
 
       <div style={s.field}>
-        <label style={s.label}>Password</label>
-        <input
-          style={s.input}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          required
-          autoComplete="current-password"
-        />
-      </div>
+  <label style={s.label}>Password</label>
+  
+  <div style={{ position: 'relative', width: '100%' }}>
+  <input
+    style={{ ...s.input, paddingRight: 40 }}
+    type={showPassword ? 'text' : 'password'}
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    placeholder="••••••••"
+    required
+    autoComplete="current-password"
+  />
+  <button
+    type="button"
+    style={{
+      position: 'absolute',
+      top: '50%',
+      right: 12, // match input horizontal padding
+      transform: 'translateY(-50%)',
+      border: 'none',
+      background: 'transparent',
+      padding: 0,
+      cursor: 'pointer',
+      color: '#64748B',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label={showPassword ? 'Hide password' : 'Show password'}
+  >
+    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+  </button>
+</div>
+</div>
 
       <button
         style={{ ...s.btn, ...(submitting ? s.btnDisabled : {}) }}

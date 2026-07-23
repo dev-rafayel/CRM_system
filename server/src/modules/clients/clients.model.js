@@ -1,9 +1,21 @@
 import mongoose from 'mongoose';
+import { string } from 'zod';
 
 const { Schema } = mongoose;
 
 const clientSchema = new Schema(
   {
+    activities: [
+      {
+        type: {
+          type: String,
+          enum: ['joined', 'note', 'custom'],
+          default: 'custom',
+        },
+        text: { type: String, required: true },
+        date: { type: Date, default: Date.now },
+      },
+    ],
     name: {
       type: String,
       required: true,
@@ -28,7 +40,10 @@ const clientSchema = new Schema(
     phone: {
       type: String,
       trim: true,
-      match: [/^\+?[1-9]\d{6,14}$/, 'Phone number must be in international E.164 format with minimum 7 digits.'],
+      match: [
+        /^\+?[1-9]\d{6,14}$/,
+        'Phone number must be in international E.164 format with minimum 7 digits.',
+      ],
     },
     status: {
       type: String,

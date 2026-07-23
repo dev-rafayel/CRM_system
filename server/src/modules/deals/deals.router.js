@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { validate } from '../../middleware/validate.middleware.js';
+import { validate } from '../../middleware/middleware.js';
 import { authenticate, authorize } from '../auth/auth.middleware.js';
 import { RoleNames } from '../../constants.js';
 import { createDealSchema, updateDealSchema } from './deals.validator.js';

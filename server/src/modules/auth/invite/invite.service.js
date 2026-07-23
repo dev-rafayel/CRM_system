@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 import Invite from './invite.model.js';
-import User from '../users/users.model.js';
-import { RoleNames, UserStatuses } from '../../constants.js';
-import { AppError } from '../../utils/AppError.js';
-import { hashPassword, sanitizeUser } from '../users/users.utils.js';
-import { sendInviteEmail } from '../email/email.service.js';
+import User from '../../users/users.model.js';
+import { RoleNames, UserStatuses } from '../../../constants.js';
+import { AppError } from '../../../utils/AppError.js';
+import { hashPassword, sanitizeUser } from '../../users/users.utils.js';
+import { sendInviteEmail } from '../../email/email.service.js';
 
 export async function createInvite({ email, role }) {
   const normalizedEmail = email.toLowerCase().trim();

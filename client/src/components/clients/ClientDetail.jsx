@@ -66,6 +66,31 @@ export default function ClientDetail() {
     const clientData = await getClientById(id);
     const clientDeals = sortDealsNewestFirst(clientData.dealsHistory || []);
 
+    // Map backend activities to UI format
+    const backendActivities = (clientData.activities || []).map((a, idx) => ({
+      text: a.text,
+      time: formatRelativeTime(a.date),
+      color: '#F59E0B',
+      icon: a.type === 'joined' ? '🟢' : '📝',
+      date: a.date,
+    }));
+    // Map deals to UI format
+    const dealActivities = (clientData.dealsHistory || []).map((deal, idx) => {
+      const verb = deal.stage === 'closed' ? 'Closed deal' : 'Updated deal';
+      const label = deal.name || deal.company || 'Deal';
+      return {
+        text: `${verb} — ${label}, ${fmt(deal.amount || 0)}`,
+        time: formatRelativeTime(deal.updatedAt || deal.createdAt || deal.date),
+        color: ACTIVITY_COLORS[idx % ACTIVITY_COLORS.length],
+        icon: '💼',
+        date: deal.updatedAt || deal.createdAt || deal.date,
+      };
+    });
+    // Merge and sort by date desc
+    const mergedActivities = [...backendActivities, ...dealActivities].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+
     setClient({
       ...clientData,
       initials: clientData.name
@@ -74,7 +99,7 @@ export default function ClientDetail() {
         .join('')
         .toUpperCase(),
       deals: clientDeals,
-      activity: mapDealsToActivity(clientData.dealsHistory || []),
+      activity: mergedActivities,
     });
   }, [id]);
 
