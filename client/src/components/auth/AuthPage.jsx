@@ -12,7 +12,7 @@ function formatError(err) {
     const msgs = Object.values(err.details).flat();
     if (msgs.length) return msgs.join('. ');
   }
-  return err.message || 'Something went wrong';
+  return err.message || 'Something went wrong. Please try again later.';
 }
 
 function LoginForm({ registered, initialEmail = '' }) {

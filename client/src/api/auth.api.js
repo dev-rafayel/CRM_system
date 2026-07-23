@@ -5,7 +5,7 @@ export const API_URL = import.meta.env.VITE_API_URL || '/api';
 async function parsePublicAuthResponse(res) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.success === false) {
-    const err = new Error(json.message || 'Request failed');
+    const err = new Error(json.message || 'Something went wrong. Please try again later');
     err.details = json.details;
     throw err;
   }
@@ -13,20 +13,27 @@ async function parsePublicAuthResponse(res) {
 }
 
 export async function login(email, password) {
-  const res = await fetch(`${API_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
+  try {
+    const res = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
 
-  const json = await parsePublicAuthResponse(res);
+    const json = await parsePublicAuthResponse(res);
 
-  setTokens({
-    accessToken: json.data.accessToken,
-    refreshToken: json.data.refreshToken,
-  });
+    setTokens({
+      accessToken: json.data.accessToken,
+      refreshToken: json.data.refreshToken,
+    });
 
-  return json.data.user;
+    return json.data.user;
+  } catch (error) {
+    console.error(error);
+    // window.alert('Something went wrong. Please try again later');
+    throw error.message;
+
+  }
 }
 
 export async function requestPasswordReset(email) {

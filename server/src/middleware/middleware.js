@@ -46,7 +46,7 @@ export function errorHandler(err, req, res, _next) {
     message = mapped.message;
     details = null;
   } else if (!(err instanceof AppError) && statusCode === 500) {
-    message = 'Something went wrong';
+    message = 'Something went wrong. Please try again later.';
     details = null;
   }
 
