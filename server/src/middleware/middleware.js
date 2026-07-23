@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
-import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
+import { DB_ERRORS } from '../constants.js';
+import { Db } from 'mongodb';
 
 // validation middleware
 export function validate(schema) {
@@ -32,9 +33,28 @@ export function notFoundHandler(req, _res, next) {
 
 // error handler middleware
 export function errorHandler(err, req, res, _next) {
+  console.error(`Main problem from errorHandler\n\n ${err}`);
+
   let statusCode = err.statusCode ?? 500;
   let message = err.message ?? 'Internal Server Error';
   let details = err.details ?? null;
+
+  // check if the problem is from db
+  const mapped = DB_ERRORS[err.code];
+  if (mapped) {
+    statusCode = mapped.status;
+    message = mapped.message;
+    details = null;
+  } else if (!(err instanceof AppError) && statusCode === 500) {
+    message = 'Something went wrong';
+    details = null;
+  }
+
+  if (err instanceof mongoose.Error.CastError) {
+    statusCode = DB_ERRORS.ECONNREFUSED.status;
+    message = DB_ERRORS.ECONNREFUSED.message;
+    console.error(`\n\nInvalid ${err.path}: ${err.value}`);
+  }
 
   if (err instanceof mongoose.Error.ValidationError) {
     statusCode = 422;
@@ -44,24 +64,12 @@ export function errorHandler(err, req, res, _next) {
     );
   }
 
-  if (err instanceof mongoose.Error.CastError) {
-    statusCode = 400;
-    message = `Invalid ${err.path}: ${err.value}`;
-  }
-
   if (err.code === 11000) {
+    const field = Object.keys(err.keyValue || {})[0];
     statusCode = 409;
-    message = 'Duplicate field value';
-    details = err.keyValue;
-  }
-
-  if (!(err instanceof AppError) && statusCode === 500) {
-    message = 'Internal Server Error';
+    message = field ? `${field} already in use` : 'Duplicate field value';
     details = null;
-  }
-
-  if (env.NODE_ENV === 'development') {
-    console.error(err);
+    console.error(`\n\nDuplicate field value: ${field}`);
   }
 
   res.status(statusCode).json({

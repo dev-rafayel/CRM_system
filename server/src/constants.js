@@ -37,7 +37,7 @@ export const Default_Errors = {
 
 export const PASSWORD_ERRORS = {
   INVALID: 'Check the information you have provided for accuracy',
-  MISSING_FROM_INVITE: 'Password not set. Complete your invite first',
+  MISSING_PASSWORD: 'Password not set. Please enter a password',
 };
 
 export const USER_ERRORS = {
@@ -57,4 +57,9 @@ export const DB_ERRORS = {
   },
 };
 
+export const INVITATION_ERRORS = {
+  EMAIL: 'Failed to send invitation email. Please check mail settings and try again',
+  MISSING_PASSWORD: 'Password not set. Complete your invite first',
+
+}
 export const USER_PROFILE_IMAGE = null;

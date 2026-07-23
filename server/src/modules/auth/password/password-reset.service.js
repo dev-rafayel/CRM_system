@@ -40,10 +40,13 @@ export async function requestPasswordResetCode(email) {
       console.error(err.message);
       await PasswordReset.deleteMany({ email: normalizedEmail });
       const isAuthError = err.code === 'EAUTH';
+      if (isAuthError) {
+        console.error(
+          'Gmail rejected SMTP login. Use a Google App Password in SMTP_PASS',
+        );
+      }
       throw new AppError(
-        isAuthError
-          ? 'Gmail rejected SMTP login. Use a Google App Password in SMTP_PASS.'
-          : 'Failed to send verification email. Check mail settings and try again.',
+        'Failed to send verification email. Check mail settings and try again',
         502,
       );
     }
@@ -51,7 +54,7 @@ export async function requestPasswordResetCode(email) {
 
   return {
     message:
-      'If an account exists for this email, a verification code has been sent.',
+      'If an account exists for this email, a verification code has been sent',
   };
 }
 

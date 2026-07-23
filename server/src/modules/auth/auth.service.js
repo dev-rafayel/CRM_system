@@ -56,7 +56,7 @@ export async function login(email, password) {
   }
   
   if (!user.password) {
-    throw new AppError(PASSWORD_ERRORS.MISSING_FROM_INVITE, 401);
+    throw new AppError(PASSWORD_ERRORS.MISSING_PASSWORD, 401);
   }
   const validPassword = await comparePassword(password, user.password);
   if (!validPassword) {

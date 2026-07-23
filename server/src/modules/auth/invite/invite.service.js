@@ -34,14 +34,17 @@ export async function createInvite({ email, role }) {
   try {
     await sendInviteEmail({ to: normalizedEmail, token });
   } catch (err) {
+    console.error(err.message);
     await Invite.deleteOne({ _id: invite._id });
     const isAuthError = err.code === 'EAUTH';
+    if (isAuthError) {
+      console.error(
+        'Gmail rejected SMTP login. Use a Google App Password (not your account password) in SMTP_PASS',
+      );
+    }
     throw new AppError(
-      isAuthError
-        ? 'Gmail rejected SMTP login. Use a Google App Password (not your account password) in SMTP_PASS.'
-        : 'Failed to send invitation email. Please check mail settings and try again.',
+      'Failed to send invitation email. Please check mail settings and try again',
       502,
-      { cause: err.message },
     );
   }
 
@@ -52,7 +55,13 @@ export async function createInvite({ email, role }) {
   };
 }
 
-export async function registerByInvite({ token, firstName, lastName, phone, password }) {
+export async function registerByInvite({
+  token,
+  firstName,
+  lastName,
+  phone,
+  password,
+}) {
   const invite = await Invite.findOne({ token });
 
   if (!invite) {
