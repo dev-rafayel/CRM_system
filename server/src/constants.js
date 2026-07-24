@@ -31,8 +31,11 @@ export const UserStatuses = {
 
 export const UserStatusesArray = Object.values(UserStatuses);
 
-export const Default_Errors = {
+export const VERIFICATION_ERRORS = {
   WRONG_CREDENTIALS: 'Check the information you have provided for accuracy',
+  EMAIL_VERIFY_FAILURE:
+    'Failed to send verification email. Check mail settings and try again',
+  INV_OR_EXP_CODE: 'Invalid or expired verification code',
 };
 
 export const PASSWORD_ERRORS = {
@@ -63,5 +66,6 @@ export const INVITATION_ERRORS = {
   MISSING_PASSWORD: 'Password not set. Complete your invite first',
   USER_EXISTS: 'User with such email already exists',
   USED: 'This invitation has already been used',
-}
+};
+
 export const USER_PROFILE_IMAGE = null;

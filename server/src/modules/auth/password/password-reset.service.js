@@ -1,28 +1,46 @@
-import crypto from 'crypto';
+import { generateCode, hashCode, normalizeEmail } from './password.utils.js';
 import PasswordReset, { MAX_ATTEMPTS } from './password-reset.model.js';
 import RefreshToken from '../auth.model.js';
 import { findUserByEmail } from '../../users/users.service.js';
-import { hashPassword } from '../../users/users.utils.js';
-import { UserStatuses } from '../../../constants.js';
+import {
+  VERIFICATION_ERRORS,
+  UserStatuses,
+  USER_ERRORS,
+} from '../../../constants.js';
 import { AppError } from '../../../utils/AppError.js';
 import { sendPasswordResetEmail } from '../../email/email.service.js';
+import { isAuthError } from '../auth.utils.js';
+import { hashPassword } from '../../users/users.utils.js';
 
-function normalizeEmail(email) {
-  return email.toLowerCase().trim();
+async function findValidReset(normalizedEmail) {
+  const reset = await PasswordReset.findOne({ email: normalizedEmail });
+
+  if (!reset || reset.expiresAt <= new Date()) {
+    throw new AppError(VERIFICATION_ERRORS.INV_OR_EXP_CODE, 400);
+  }
+
+  if (reset.attempts >= MAX_ATTEMPTS) {
+    await PasswordReset.deleteOne({ _id: reset._id });
+    throw new AppError('Too many attempts. Request a new code', 429);
+  }
+
+  return reset;
 }
 
-function hashCode(code, email) {
-  return crypto.createHash('sha256').update(`${code}:${email}`).digest('hex');
-}
-
-function generateCode() {
-  return String(crypto.randomInt(100000, 1000000));
+async function assertValidCode(reset, code, normalizedEmail) {
+  const codeHash = hashCode(String(code).trim(), normalizedEmail);
+  if (codeHash !== reset.codeHash) {
+    reset.attempts += 1;
+    await reset.save();
+    throw new AppError(VERIFICATION_ERRORS.INV_OR_EXP_CODE, 400);
+  }
 }
 
 export async function requestPasswordResetCode(email) {
   const normalizedEmail = normalizeEmail(email);
   const user = await findUserByEmail(normalizedEmail, { withPassword: true });
 
+  // Avoid leaking whether the account exists
   const canReset = user && user.status === UserStatuses.ACTIVE && user.password;
 
   if (canReset) {
@@ -37,18 +55,10 @@ export async function requestPasswordResetCode(email) {
     try {
       await sendPasswordResetEmail({ to: normalizedEmail, code });
     } catch (err) {
-      console.error(err.message);
+      console.error(err);
       await PasswordReset.deleteMany({ email: normalizedEmail });
-      const isAuthError = err.code === 'EAUTH';
-      if (isAuthError) {
-        console.error(
-          'Gmail rejected SMTP login. Use a Google App Password in SMTP_PASS',
-        );
-      }
-      throw new AppError(
-        'Failed to send verification email. Check mail settings and try again',
-        502,
-      );
+      isAuthError(err);
+      throw new AppError(VERIFICATION_ERRORS.EMAIL_VERIFY_FAILURE, 502);
     }
   }
 
@@ -58,53 +68,23 @@ export async function requestPasswordResetCode(email) {
   };
 }
 
-export async function verifyPasswordResetCode({ email, code }) {
+export async function verifyCode({ email, code }) {
   const normalizedEmail = normalizeEmail(email);
-  const reset = await PasswordReset.findOne({ email: normalizedEmail });
-
-  if (!reset || reset.expiresAt <= new Date()) {
-    throw new AppError('Invalid or expired verification code', 400);
-  }
-
-  if (reset.attempts >= MAX_ATTEMPTS) {
-    await PasswordReset.deleteOne({ _id: reset._id });
-    throw new AppError('Too many attempts. Request a new code.', 429);
-  }
-
-  const codeHash = hashCode(String(code).trim(), normalizedEmail);
-  if (codeHash !== reset.codeHash) {
-    reset.attempts += 1;
-    await reset.save();
-    throw new AppError('Invalid verification code', 400);
-  }
+  const reset = await findValidReset(normalizedEmail);
+  await assertValidCode(reset, code, normalizedEmail);
 
   return { message: 'Verification code is valid' };
 }
 
 export async function resetPasswordWithCode({ email, code, password }) {
   const normalizedEmail = normalizeEmail(email);
-  const reset = await PasswordReset.findOne({ email: normalizedEmail });
-
-  if (!reset || reset.expiresAt <= new Date()) {
-    throw new AppError('Invalid or expired verification code', 400);
-  }
-
-  if (reset.attempts >= MAX_ATTEMPTS) {
-    await PasswordReset.deleteOne({ _id: reset._id });
-    throw new AppError('Too many attempts. Request a new code.', 429);
-  }
-
-  const codeHash = hashCode(String(code).trim(), normalizedEmail);
-  if (codeHash !== reset.codeHash) {
-    reset.attempts += 1;
-    await reset.save();
-    throw new AppError('Invalid verification code', 400);
-  }
+  const reset = await findValidReset(normalizedEmail);
+  await assertValidCode(reset, code, normalizedEmail);
 
   const user = await findUserByEmail(normalizedEmail, { withPassword: true });
   if (!user || user.status !== UserStatuses.ACTIVE) {
     await PasswordReset.deleteOne({ _id: reset._id });
-    throw new AppError('Account is not available for password reset', 400);
+    throw new AppError(USER_ERRORS.INACTIVE, 403);
   }
 
   user.password = await hashPassword(password);
@@ -112,5 +92,5 @@ export async function resetPasswordWithCode({ email, code, password }) {
   await PasswordReset.deleteOne({ _id: reset._id });
   await RefreshToken.deleteMany({ user: user._id });
 
-  return { message: 'Password updated successfully' };
+  return { message: 'Password has been updated successfully' };
 }

@@ -31,3 +31,12 @@ export function getTokenExpiryDate(token) {
 
   return new Date(decoded.exp * 1000);
 }
+
+export function isAuthError(err) {
+  const isAuthError = err.code === 'EAUTH';
+  if (isAuthError) {
+    console.error(
+      'Gmail rejected SMTP login. Use a Google App Password in SMTP_PASS',
+    );
+  }
+}

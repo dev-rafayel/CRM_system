@@ -11,7 +11,7 @@ import { sendInviteEmail } from '../../email/email.service.js';
 import { hashPassword, sanitizeUser } from '../../users/users.utils.js';
 
 export async function createInvite({ email, role }) {
-  const normalizedEmail = email.toLowerCase();
+  const normalizedEmail = email.toLowerCase().trim();
 
   const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
@@ -47,10 +47,7 @@ export async function createInvite({ email, role }) {
         'Gmail rejected SMTP login. Use a Google App Password (not your account password) in SMTP_PASS',
       );
     }
-    throw new AppError(
-      'Failed to send invitation email. Please check mail settings and try again',
-      502,
-    );
+    throw new AppError(INVITATION_ERRORS.EMAIL, 502);
   }
 
   return {
@@ -74,7 +71,11 @@ export async function registerByInvite({
   }
 
   if (invite.isUsed) {
-    throw new AppError(INVITATION_ERRORS.USED);
+    throw new AppError(INVITATION_ERRORS.USED, 400);
+  }
+
+  if (invite.expiresAt <= new Date()) {
+    throw new AppError(INVITATION_ERRORS.INV_OR_EXP, 400);
   }
 
   const existingUser = await User.findOne({ email: invite.email });
@@ -97,7 +98,7 @@ export async function registerByInvite({
   invite.isUsed = true;
 
   await invite.save();
-  return sanitizeUser;
+  return sanitizeUser(user);
 }
 
 export async function listPendingInvites() {
