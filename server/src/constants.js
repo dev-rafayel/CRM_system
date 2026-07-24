@@ -58,8 +58,10 @@ export const DB_ERRORS = {
 };
 
 export const INVITATION_ERRORS = {
+  INV_OR_EXP: 'Invalid or expired invitation',
   EMAIL: 'Failed to send invitation email. Please check mail settings and try again',
   MISSING_PASSWORD: 'Password not set. Complete your invite first',
-
+  USER_EXISTS: 'User with such email already exists',
+  USED: 'This invitation has already been used',
 }
 export const USER_PROFILE_IMAGE = null;
