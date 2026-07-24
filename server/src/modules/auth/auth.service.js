@@ -83,7 +83,7 @@ export async function refresh(token) {
 
   const user = await User.findById(stored.user);
   if (!user || user.status !== UserStatuses.ACTIVE) {
-    throw new AppError(USER_ERRORS.INACTIVE, 422)    
+    throw new AppError(USER_ERRORS.INACTIVE, 403)    
   }
 
   return issueTokenPair(user);

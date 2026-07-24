@@ -9,6 +9,7 @@ import {
 } from '../../../constants.js';
 import { sendInviteEmail } from '../../email/email.service.js';
 import { hashPassword, sanitizeUser } from '../../users/users.utils.js';
+import { isAuthError } from '../auth.utils.js';
 
 export async function createInvite({ email, role }) {
   const normalizedEmail = email.toLowerCase().trim();
@@ -41,12 +42,7 @@ export async function createInvite({ email, role }) {
   } catch (err) {
     console.error(err);
     await Invite.deleteOne({ _id: invite._id });
-    const isAuthError = err.code === 'EAUTH';
-    if (isAuthError) {
-      console.error(
-        'Gmail rejected SMTP login. Use a Google App Password (not your account password) in SMTP_PASS',
-      );
-    }
+    isAuthError(err);    
     throw new AppError(INVITATION_ERRORS.EMAIL, 502);
   }
 
