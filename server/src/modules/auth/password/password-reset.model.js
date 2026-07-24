@@ -7,7 +7,7 @@ const MAX_ATTEMPTS = 5;
 
 const passwordResetSchema = new Schema({});
 
-passwordResetSchema.statics.defaultExpiresAt = function defaultExpiresAt() {
+passwordResetSchema.statics.defaultExpiresAt = function() {
   return new Date(Date.now() + RESET_CODE_TTL_MS);
 };
 

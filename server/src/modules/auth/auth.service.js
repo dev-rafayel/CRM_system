@@ -11,7 +11,7 @@ import {
 import { TOKEN_ERRORS, USER_ERRORS, UserStatuses } from '../../constants.js';
 import { comparePassword, sanitizeUser } from '../users/users.utils.js';
 import { findUserByEmail, findUserById } from '../users/users.service.js';
-import { PASSWORD_ERRORS, Default_Errors } from '../../constants.js';
+import { PASSWORD_ERRORS, VERIFICATION_ERRORS } from '../../constants.js';
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -48,7 +48,7 @@ async function issueTokenPair(user) {
 export async function login(email, password) {
   const user = await findUserByEmail(email, { withPassword: true });
   if (!user) {
-    throw new AppError(Default_Errors.WRONG_CREDENTIALS, 401);
+    throw new AppError(VERIFICATION_ERRORS.WRONG_CREDENTIALS, 401);
   }
   if (user.status !== UserStatuses.ACTIVE) {
     console.log('status not ok')
@@ -60,7 +60,7 @@ export async function login(email, password) {
   }
   const validPassword = await comparePassword(password, user.password);
   if (!validPassword) {
-    throw new AppError(Default_Errors.WRONG_CREDENTIALS, 401);
+    throw new AppError(VERIFICATION_ERRORS.WRONG_CREDENTIALS, 401);
   }
 
   return await issueTokenPair(user);
