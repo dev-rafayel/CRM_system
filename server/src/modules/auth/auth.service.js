@@ -36,7 +36,7 @@ async function issueTokenPair(user) {
   const refreshToken = signRefreshToken(payload);
 
   await saveRefreshToken(user._id, refreshToken);
-  // console.log(accessToken);
+  console.log(accessToken);
   // console.log('\n\n',refreshToken);
   return {
     accessToken,
@@ -51,7 +51,6 @@ export async function login(email, password) {
     throw new AppError(Default_Errors.WRONG_CREDENTIALS, 401);
   }
   if (user.status !== UserStatuses.ACTIVE) {
-    console.log('status not ok')
     throw new AppError(`Account is ${user.status}`, 403);
   }
   

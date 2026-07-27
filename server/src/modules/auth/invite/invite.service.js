@@ -97,7 +97,7 @@ export async function registerByInvite({
   invite.isUsed = true;
 
   await invite.save();
-  return sanitizeUser;
+  return sanitizeUser(user);
 }
 
 export async function listPendingInvites() {

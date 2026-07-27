@@ -6,7 +6,7 @@ import * as authService from './auth.service.js';
 import { authenticate, authorize } from './auth.middleware.js';
 import { findUserById } from '../users/users.service.js';
 import { USER_ERRORS } from '../../constants.js';
-import { DB_ERRORS } from '../../constants.js';
+import inviteRouter from './invite/invite.router.js';
 
 const router = Router();
 
@@ -62,5 +62,7 @@ router.post(
     res.json({ success: true, message: 'Logged out' });
   }),
 );
+
+router.use(inviteRouter);
 
 export default router;

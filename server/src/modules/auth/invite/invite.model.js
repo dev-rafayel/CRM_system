@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
@@ -10,3 +10,4 @@ inviteSchema.statics.defaultExpiresAt = function defaultExpiresAt() {
   return new Date(Date.now() + INVITE_TTL_MS);
 };
 
+export default mongoose.model('Invite', inviteSchema);
